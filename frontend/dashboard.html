@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScheduleApp — панель администратора</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">SA</div>
+            <div>
+                <strong>ScheduleApp</strong>
+                <small id="user-name">—</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" id="main-nav">
+            <button class="nav-item active" data-view="schedule">
+                <span class="nav-icon">▦</span> Расписание
+            </button>
+            <button class="nav-item" data-view="groups" data-requires-admin>
+                <span class="nav-icon">◉</span> Группы
+            </button>
+            <button class="nav-item" data-view="teachers" data-requires-admin>
+                <span class="nav-icon">◎</span> Преподаватели
+            </button>
+            <button class="nav-item" data-view="subjects" data-requires-admin>
+                <span class="nav-icon">▤</span> Дисциплины
+            </button>
+            <button class="nav-item" data-view="rooms" data-requires-admin>
+                <span class="nav-icon">▢</span> Аудитории
+            </button>
+            <button class="nav-item" data-view="structure" data-requires-admin>
+                <span class="nav-icon">▥</span> Факультеты / кафедры
+            </button>
+        </nav>
+
+        <button id="logout-btn" class="btn btn-ghost btn-block">Выйти</button>
+    </aside>
+
+    <main class="content">
+        <!-- ============================ Расписание ============================ -->
+        <section class="view active" data-view="schedule">
+            <header class="view-header">
+                <h2>Сетка расписания</h2>
+                <div class="view-actions">
+                    <label class="inline-field">
+                        <span>Режим</span>
+                        <select id="schedule-mode">
+                            <option value="group">По группе</option>
+                            <option value="teacher">По преподавателю</option>
+                            <option value="room">По аудитории</option>
+                        </select>
+                    </label>
+                    <label class="inline-field">
+                        <span id="schedule-target-label">Группа</span>
+                        <select id="schedule-target"></select>
+                    </label>
+                    <button id="add-entry-btn" class="btn btn-primary"
+                            data-requires-edit-schedule>
+                        + Добавить занятие
+                    </button>
+                </div>
+            </header>
+
+            <div class="legend">
+                <span class="legend-item" style="--c:#3F51B5">Лекция</span>
+                <span class="legend-item" style="--c:#FF9800">Практика</span>
+                <span class="legend-item" style="--c:#4CAF50">Лабораторная</span>
+                <span class="legend-item" style="--c:#9C27B0">Семинар</span>
+                <span class="legend-item" style="--c:#F44336">Экзамен</span>
+            </div>
+
+            <div class="schedule-grid-wrap">
+                <div class="schedule-grid" id="schedule-grid"></div>
+            </div>
+        </section>
+
+        <!-- ============================ Группы ============================ -->
+        <section class="view" data-view="groups">
+            <header class="view-header">
+                <h2>Учебные группы</h2>
+                <button class="btn btn-primary" data-modal="modal-group">
+                    + Добавить группу
+                </button>
+            </header>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th><th>Курс</th><th>Студентов</th>
+                            <th>Специальность</th><th>Факультет</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="groups-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============================ Преподаватели ============================ -->
+        <section class="view" data-view="teachers">
+            <header class="view-header">
+                <h2>Преподавательский состав</h2>
+                <button class="btn btn-primary" data-modal="modal-teacher">
+                    + Добавить преподавателя
+                </button>
+            </header>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ФИО</th><th>Звание</th><th>Кафедра</th>
+                            <th>E-mail</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachers-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============================ Дисциплины ============================ -->
+        <section class="view" data-view="subjects">
+            <header class="view-header">
+                <h2>Учебные дисциплины</h2>
+                <button class="btn btn-primary" data-modal="modal-subject">
+                    + Добавить дисциплину
+                </button>
+            </header>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Код</th><th>Название</th><th>Кафедра</th>
+                            <th>Всего ч.</th><th>Лк</th><th>Пр</th><th>Лб</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="subjects-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============================ Аудитории ============================ -->
+        <section class="view" data-view="rooms">
+            <header class="view-header">
+                <h2>Аудиторный фонд</h2>
+                <button class="btn btn-primary" data-modal="modal-room">
+                    + Добавить аудиторию
+                </button>
+            </header>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Корпус</th><th>Номер</th><th>Тип</th>
+                            <th>Вместимость</th><th>Проектор</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rooms-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============================ Факультеты / кафедры ============================ -->
+        <section class="view" data-view="structure">
+            <header class="view-header">
+                <h2>Организационная структура</h2>
+                <div class="view-actions">
+                    <button class="btn btn-secondary" data-modal="modal-faculty">
+                        + Факультет
+                    </button>
+                    <button class="btn btn-secondary" data-modal="modal-department">
+                        + Кафедра
+                    </button>
+                    <button class="btn btn-secondary" data-modal="modal-specialty">
+                        + Специальность
+                    </button>
+                </div>
+            </header>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Факультеты</h3>
+                    <ul class="data-list" id="faculties-list"></ul>
+                </div>
+                <div class="card">
+                    <h3>Кафедры</h3>
+                    <ul class="data-list" id="departments-list"></ul>
+                </div>
+                <div class="card">
+                    <h3>Специальности</h3>
+                    <ul class="data-list" id="specialties-list"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================ Модальные окна ============================ -->
+    <div class="modal-overlay" id="modal-overlay" hidden>
+        <!-- Добавление записи расписания -->
+        <div class="modal" id="modal-entry">
+            <header class="modal-header">
+                <h3>Новое занятие в сетке</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" id="entry-form">
+                <div class="form-row">
+                    <label class="form-field">
+                        <span>Группа</span>
+                        <select name="group_id" required></select>
+                    </label>
+                    <label class="form-field">
+                        <span>Подгруппа</span>
+                        <select name="subgroup">
+                            <option value="0">Вся группа</option>
+                            <option value="1">1-я подгруппа</option>
+                            <option value="2">2-я подгруппа</option>
+                        </select>
+                    </label>
+                </div>
+                <label class="form-field">
+                    <span>Дисциплина</span>
+                    <select name="subject_id" required></select>
+                </label>
+                <label class="form-field">
+                    <span>Преподаватель</span>
+                    <select name="teacher_id" required></select>
+                </label>
+                <div class="form-row">
+                    <label class="form-field">
+                        <span>Тип занятия</span>
+                        <select name="lesson_type_id" required></select>
+                    </label>
+                    <label class="form-field">
+                        <span>Аудитория</span>
+                        <select name="room_id" required></select>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="form-field">
+                        <span>День недели</span>
+                        <select name="weekday_id" required></select>
+                    </label>
+                    <label class="form-field">
+                        <span>Пара</span>
+                        <select name="slot_id" required></select>
+                    </label>
+                    <label class="form-field">
+                        <span>Неделя</span>
+                        <select name="parity_id" required></select>
+                    </label>
+                </div>
+                <div id="entry-error" class="form-error" hidden></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Группа -->
+        <div class="modal" id="modal-group" hidden>
+            <header class="modal-header">
+                <h3>Добавить учебную группу</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="group">
+                <label class="form-field"><span>Специальность</span>
+                    <select name="specialty_id" required></select>
+                </label>
+                <label class="form-field"><span>Название</span>
+                    <input type="text" name="name" required>
+                </label>
+                <div class="form-row">
+                    <label class="form-field"><span>Курс</span>
+                        <input type="number" name="course_number" min="1" max="6" value="1" required>
+                    </label>
+                    <label class="form-field"><span>Студентов</span>
+                        <input type="number" name="students_count" min="0" value="0">
+                    </label>
+                    <label class="form-field"><span>Год набора</span>
+                        <input type="number" name="enrollment_year" value="2024" required>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Преподаватель -->
+        <div class="modal" id="modal-teacher" hidden>
+            <header class="modal-header">
+                <h3>Добавить преподавателя</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="teacher">
+                <div class="form-row">
+                    <label class="form-field"><span>Кафедра</span>
+                        <select name="department_id" required></select>
+                    </label>
+                    <label class="form-field"><span>Звание</span>
+                        <select name="title_id" required></select>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="form-field"><span>Фамилия</span>
+                        <input type="text" name="last_name" required>
+                    </label>
+                    <label class="form-field"><span>Имя</span>
+                        <input type="text" name="first_name" required>
+                    </label>
+                    <label class="form-field"><span>Отчество</span>
+                        <input type="text" name="middle_name">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="form-field"><span>E-mail</span>
+                        <input type="email" name="email">
+                    </label>
+                    <label class="form-field"><span>Телефон</span>
+                        <input type="text" name="phone">
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Дисциплина -->
+        <div class="modal" id="modal-subject" hidden>
+            <header class="modal-header">
+                <h3>Добавить дисциплину</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="subject">
+                <label class="form-field"><span>Кафедра</span>
+                    <select name="department_id" required></select>
+                </label>
+                <div class="form-row">
+                    <label class="form-field"><span>Код</span>
+                        <input type="text" name="code" required>
+                    </label>
+                    <label class="form-field"><span>Название</span>
+                        <input type="text" name="name" required>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="form-field"><span>Всего ч.</span>
+                        <input type="number" name="total_hours" min="0" value="0">
+                    </label>
+                    <label class="form-field"><span>Лекции</span>
+                        <input type="number" name="lecture_hours" min="0" value="0">
+                    </label>
+                    <label class="form-field"><span>Практика</span>
+                        <input type="number" name="practice_hours" min="0" value="0">
+                    </label>
+                    <label class="form-field"><span>Лаб.</span>
+                        <input type="number" name="lab_hours" min="0" value="0">
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Аудитория -->
+        <div class="modal" id="modal-room" hidden>
+            <header class="modal-header">
+                <h3>Добавить аудиторию</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="room">
+                <div class="form-row">
+                    <label class="form-field"><span>Корпус</span>
+                        <select name="building_id" required></select>
+                    </label>
+                    <label class="form-field"><span>Тип аудитории</span>
+                        <select name="room_type_id" required></select>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label class="form-field"><span>Номер</span>
+                        <input type="text" name="room_number" required>
+                    </label>
+                    <label class="form-field"><span>Вместимость</span>
+                        <input type="number" name="capacity" min="1" value="30" required>
+                    </label>
+                    <label class="form-field"><span>Проектор</span>
+                        <select name="has_projector">
+                            <option value="0">Нет</option>
+                            <option value="1">Да</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Факультет / кафедра / специальность -->
+        <div class="modal" id="modal-faculty" hidden>
+            <header class="modal-header">
+                <h3>Добавить факультет</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="faculty">
+                <label class="form-field"><span>Краткое название</span>
+                    <input type="text" name="short_name" required>
+                </label>
+                <label class="form-field"><span>Полное название</span>
+                    <input type="text" name="full_name" required>
+                </label>
+                <label class="form-field"><span>Декан</span>
+                    <input type="text" name="dean_full_name">
+                </label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal" id="modal-department" hidden>
+            <header class="modal-header">
+                <h3>Добавить кафедру</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="department">
+                <label class="form-field"><span>Факультет</span>
+                    <select name="faculty_id" required></select>
+                </label>
+                <label class="form-field"><span>Краткое название</span>
+                    <input type="text" name="short_name" required>
+                </label>
+                <label class="form-field"><span>Полное название</span>
+                    <input type="text" name="full_name" required>
+                </label>
+                <label class="form-field"><span>Заведующий</span>
+                    <input type="text" name="head_full_name">
+                </label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal" id="modal-specialty" hidden>
+            <header class="modal-header">
+                <h3>Добавить специальность</h3>
+                <button class="modal-close" data-close>×</button>
+            </header>
+            <form class="form" data-entity="specialty">
+                <label class="form-field"><span>Факультет</span>
+                    <select name="faculty_id" required></select>
+                </label>
+                <label class="form-field"><span>Код</span>
+                    <input type="text" name="code" required>
+                </label>
+                <label class="form-field"><span>Название</span>
+                    <input type="text" name="name" required>
+                </label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/reference.js"></script>
+    <script src="/js/schedule.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

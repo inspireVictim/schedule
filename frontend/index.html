@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScheduleApp — вход в систему</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <div class="login-brand">
+            <div class="login-logo">SA</div>
+            <h1>ScheduleApp</h1>
+            <p>Автоматизация составления расписания учебных занятий</p>
+        </div>
+
+        <form id="login-form" class="form">
+            <label class="form-field">
+                <span>Логин</span>
+                <input type="text" name="login" autocomplete="username"
+                       placeholder="admin" required>
+            </label>
+
+            <label class="form-field">
+                <span>Пароль</span>
+                <input type="password" name="password" autocomplete="current-password"
+                       placeholder="••••••••" required>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                Войти в систему
+            </button>
+
+            <div id="login-error" class="form-error" hidden></div>
+        </form>
+
+        <footer class="login-footer">
+            <small>
+                Демонстрационные учётные записи:<br>
+                admin / admin123 &nbsp;·&nbsp;
+                dispatcher / disp123 &nbsp;·&nbsp;
+                viewer / viewer123
+            </small>
+        </footer>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>
